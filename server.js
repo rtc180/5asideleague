@@ -363,3 +363,8 @@ if (require.main === module)
   app.listen(process.env.PORT || 3000, () => console.log("Running on port " + (process.env.PORT || 3000)));
 // Vercel runs the exported app as a serverless function
 module.exports = app;
+
+// Send visitors to the public league homepage
+app.get("/", (req, res) => {
+    res.redirect("/index.html");
+});
