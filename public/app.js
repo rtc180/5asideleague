@@ -607,14 +607,17 @@ async function load() {
       })
     ).json();
     render();
-    const loader = document.getElementById("league-loader");
-    window.setTimeout(() => loader?.classList.add("done"), 300);
   } catch {
-    const loader = document.getElementById("league-loader");
-    loader?.classList.add("done");
     pageContainer.textContent =
       "Could not load data. Check that the server and database are running.";
   }
 }
 addEventListener("hashchange", () => leagueData && render());
-addEventListener("DOMContentLoaded", load);
+addEventListener("DOMContentLoaded", () => {
+  load();
+  // Begin the 500ms fade at two seconds so the logo is gone after 2.5 seconds.
+  window.setTimeout(
+    () => document.getElementById("league-loader")?.classList.add("done"),
+    2000,
+  );
+});
