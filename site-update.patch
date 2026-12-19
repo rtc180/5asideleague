@@ -1,0 +1,306 @@
+diff --git a/public/app.js b/public/app.js
+index 844c168..025b2e3 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -599,14 +599,20 @@ function render() {
+ // Fetch the data, then draw the page
+ async function load() {
+   try {
++    // use the request started in index.html; fall back to a fresh one if it failed
++    const early = window.__dataP && (await window.__dataP);
+     leagueData = await (
+-      await fetch(sessionStorage.getItem("t") ? "/api/data?a=1" : "/api/data", {
+-        headers: sessionStorage.getItem("t")
+-          ? { "x-token": sessionStorage.getItem("t") }
+-          : {},
+-      })
++      early && early.ok
++        ? early
++        : await fetch(sessionStorage.getItem("t") ? "/api/data?a=1" : "/api/data", {
++            headers: sessionStorage.getItem("t")
++              ? { "x-token": sessionStorage.getItem("t") }
++              : {},
++          })
+     ).json();
+     render();
++    // content is ready: remove the splash after a short beat instead of a fixed 2.5 seconds
++    setTimeout(() => document.getElementById("league-loader")?.classList.add("done"), 250);
+   } catch {
+     pageContainer.textContent =
+       "Could not load data. Check that the server and database are running.";
+@@ -615,9 +621,9 @@ async function load() {
+ addEventListener("hashchange", () => leagueData && render());
+ addEventListener("DOMContentLoaded", () => {
+   load();
+-  // Begin the 500ms fade at two seconds so the logo is gone after 2.5 seconds.
++  // Safety net: never leave the splash up for more than 4 seconds, even if the data is slow.
+   window.setTimeout(
+     () => document.getElementById("league-loader")?.classList.add("done"),
+-    2000,
++    4000,
+   );
+ });
+diff --git a/public/index.html b/public/index.html
+index af33ddd..71e0006 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -15,18 +15,32 @@
+     <link rel="preconnect" href="https://fonts.googleapis.com" />
+     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
++    <!-- Start the league data request immediately; app.js picks up this same request instead of starting its own -->
++    <script>
++      (function () {
++        var t = sessionStorage.getItem("t");
++        window.__dataP = fetch(t ? "/api/data?a=1" : "/api/data", { headers: t ? { "x-token": t } : {} }).catch(function () {});
++      })();
++    </script>
++    <link rel="preload" as="image" href="img/league.png" />
++    <!-- Fonts and icons no longer block the first paint -->
+     <link
+       href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;1,800&display=swap"
+-      rel="stylesheet"
++      rel="stylesheet" media="print" onload="this.media='all'"
+     />
+     <link
+       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+-      rel="stylesheet"
++      rel="stylesheet" media="print" onload="this.media='all'"
+     />
++    <noscript>
++      <link href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;1,800&display=swap" rel="stylesheet" />
++      <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
++    </noscript>
+     <link rel="stylesheet" href="style.css?v=6" />
+     <!-- The final theme layer keeps the original layout rules intact and adds the new league identity. -->
+     <link rel="stylesheet" href="refined-theme.css?v=6" />
+     <link rel="stylesheet" href="mockup.css?v=6" />
++    <link rel="stylesheet" href="mobile.css?v=2" />
+   </head>
+   <body>
+     <div id="league-loader" role="status" aria-label="Loading 5-A-Side League">
+@@ -195,10 +209,11 @@
+         >
+       </div>
+     </footer>
+-    <script src="app.js?v=6"></script>
++    <script src="app.js?v=7"></script>
+     <script src="admin.js?v=6"></script>
+     <script src="mockup.js?v=6"></script>
+     <script src="sample-data.js?v=6"></script><!-- SAMPLE DATA: delete this line and sample-data.js to remove it -->
+     <script src="mockup-extra.js?v=6"></script>
++    <script src="mobile.js?v=1"></script>
+   </body>
+ </html>
+diff --git a/public/mobile.css b/public/mobile.css
+new file mode 100644
+index 0000000..d12d01d
+--- /dev/null
++++ b/public/mobile.css
+@@ -0,0 +1,138 @@
++/* Phone layout (loaded last, so it wins over style.css, refined-theme.css and mockup.css).
++   Header = slim top bar. Menu = bottom tab bar with a "More" sheet. */
++.m-more, .m-sheet, .m-scrim { display: none; }
++
++@media (max-width: 760px) {
++  :root { --m-bar: 62px; --m-head: 56px; }
++
++  html { -webkit-text-size-adjust: 100%; }
++  body:not(.dash):not(.auth) {
++    padding-bottom: calc(var(--m-bar) + 16px + env(safe-area-inset-bottom)) !important;
++  }
++
++  /* ---- slim date strip ---- */
++  .mk-top {
++    padding: 6px 14px !important; font-size: .74rem; gap: 0 !important;
++    padding-top: calc(6px + env(safe-area-inset-top)) !important;
++  }
++  .mk-top span:nth-child(2), .mk-top .social { display: none !important; }
++
++  /* ---- header: logo only, never overlaps content ---- */
++  html body:not(.dash):not(.auth) > header {
++    position: sticky !important; top: 0; z-index: 30;
++    display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
++    align-items: center; justify-content: flex-start !important; gap: 10px !important;
++    height: var(--m-head) !important; min-height: var(--m-head) !important;
++    padding: 0 14px !important; overflow: visible;
++    background: #fff; border: 0 !important; border-bottom: 1px solid #eadcfb !important;
++    box-shadow: 0 2px 12px rgba(34, 9, 58, .06) !important;
++    /* backdrop-filter/transform on the header would trap the fixed bottom nav inside it */
++    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
++    transform: none !important; filter: none !important;
++  }
++  html body:not(.dash):not(.auth) > header .brand { flex: 0 0 auto; height: 100%; }
++  html body:not(.dash):not(.auth) > header .brand img { height: 44px !important; width: auto !important; }
++  html body:not(.dash):not(.auth) > header::after {
++    content: "5-A-SIDE LEAGUE";
++    font: italic 800 1.05rem/1 Saira, sans-serif; letter-spacing: .02em; color: #3b0d7a;
++  }
++
++  /* ---- menu becomes a bottom tab bar ---- */
++  html body:not(.dash):not(.auth) > header nav {
++    position: fixed !important; left: 0; right: 0; bottom: 0; top: auto !important;
++    z-index: 40; order: 0 !important; width: 100% !important; flex: none !important;
++    display: grid !important; grid-template-columns: repeat(5, 1fr); gap: 0 !important;
++    overflow: visible !important;
++    padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important;
++    background: rgba(255, 255, 255, .97); backdrop-filter: blur(14px);
++    border-top: 1px solid #eadcfb; box-shadow: 0 -6px 20px rgba(34, 9, 58, .08);
++  }
++  html body:not(.dash):not(.auth) > header nav a,
++  .m-more {
++    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
++    min-height: 48px; padding: 6px 2px !important; border-radius: 14px;
++    font: 700 .68rem/1.1 Saira, sans-serif; color: #6b5b85; background: none; border: 0;
++    box-shadow: none !important; text-align: center; white-space: nowrap;
++    -webkit-tap-highlight-color: transparent;
++  }
++  html body:not(.dash):not(.auth) > header nav a svg { display: block !important; width: 22px; height: 22px; }
++  /* first four tabs only; the rest live in "More" */
++  html body:not(.dash):not(.auth) > header nav a:nth-child(n+5) { display: none !important; }
++  /* "Fixtures and Results" is too long for a tab */
++  nav a[href="#fixtures"] span { font-size: 0; }
++  nav a[href="#fixtures"] span::after { content: "Fixtures"; font-size: .68rem; }
++  html body:not(.dash):not(.auth) > header nav a.on,
++  .m-more.on { color: #5b1fb5 !important; background: #f3edfd !important; }
++
++  .m-more { display: flex; cursor: pointer; }
++  .m-more svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
++
++  /* ---- More sheet ---- */
++  .m-scrim { position: fixed; inset: 0; z-index: 44; background: rgba(28, 6, 56, .45); }
++  .m-sheet {
++    position: fixed; left: 10px; right: 10px; z-index: 45;
++    bottom: calc(var(--m-bar) + 10px + env(safe-area-inset-bottom));
++    background: #fff; border-radius: 20px; padding: 8px;
++    box-shadow: 0 16px 40px rgba(28, 6, 56, .3);
++  }
++  .m-scrim.open, .m-sheet.open { display: block; }
++  .m-sheet a {
++    display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px;
++    border-radius: 14px; font: 700 1rem Saira, sans-serif; color: #1d1030; text-decoration: none;
++  }
++  .m-sheet a svg { width: 22px; height: 22px; fill: none; stroke: #5b1fb5; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
++  .m-sheet a.on { background: #f3edfd; color: #5b1fb5; }
++  .m-sheet a[href="#login"] { margin-top: 4px; background: #5b1fb5; color: #fff; justify-content: center; }
++  .m-sheet a[href="#login"] svg { stroke: #fff; }
++
++  /* ---- page content ---- */
++  body:not(.dash):not(.auth) main { outline: 0 !important; width: auto !important; max-width: 100% !important; padding: 12px !important; }
++
++  .mk-hero {
++    grid-template-columns: 1fr !important; gap: 8px !important; min-height: 0 !important;
++    padding: 24px 20px 20px !important; border-radius: 22px !important; text-align: left;
++  }
++  .mk-hero h1 { font-size: clamp(1.6rem, 7.6vw, 2.3rem) !important; }
++  .mk-hero h2 { font-size: clamp(1.25rem, 6vw, 1.6rem) !important; margin: .3rem 0 !important; }
++  .mk-hero p { font-size: .98rem; margin: .5rem 0 1rem; }
++  .mk-hero .mk-btn { display: flex; justify-content: center; align-items: center; gap: .5rem; min-height: 48px; width: 100%; }
++  .mk-hero > img, .mk-logo-hero {
++    width: auto !important; max-width: 70% !important; max-height: 220px !important;
++    justify-self: center; margin-top: 4px;
++  }
++
++  .mk-card { margin: 12px 0 !important; padding: 16px !important; border-radius: 18px !important; }
++  .mk-card h3 { font-size: 1.05rem; }
++  .mk-matches { grid-template-columns: 1fr !important; gap: 10px !important; }
++  .mk-match { padding: 12px !important; border-radius: 14px !important; }
++  .mk-match .mk-btn.sm { display: block; padding: .6rem 1rem; font-size: .85rem; }
++  .mk-vs div { font-size: .85rem; text-align: center; }
++  .mk-more { padding: 6px 0; min-height: 44px; display: flex; align-items: center; justify-content: flex-end; }
++
++  .mk-two { grid-template-columns: 1fr !important; gap: 0 !important; }
++  .mk-table { font-size: .84rem; }
++  .mk-table th:nth-child(4), .mk-table td:nth-child(4),
++  .mk-table th:nth-child(5), .mk-table td:nth-child(5),
++  .mk-table th:nth-child(6), .mk-table td:nth-child(6) { display: none; }
++  .mk-table .l { white-space: nowrap; }
++
++  .mk-cta { flex-direction: column; align-items: stretch !important; text-align: center; padding: 20px !important; border-radius: 18px !important; }
++  .mk-cta .mk-btn { text-align: center; min-height: 48px; line-height: 1.7; }
++
++  .mk-teams { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
++  .mk-article { gap: 12px; }
++  .mk-article img { width: 84px; height: 64px; }
++  #mk-sponsors { width: calc(100% - 24px) !important; margin: 12px auto !important; }
++
++  /* wide tables on other pages scroll inside themselves, never the page */
++  main table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
++  .mk-table { display: table; }
++}
++
++@media (max-width: 360px) {
++  html body:not(.dash):not(.auth) > header nav a, .m-more { font-size: .62rem; }
++  .mk-hero h1 { font-size: 1.7rem !important; }
++}
++
++/* faster splash fade (all screen sizes) */
++#league-loader { transition: opacity 250ms ease, visibility 250ms ease !important; }
+diff --git a/public/mobile.js b/public/mobile.js
+new file mode 100644
+index 0000000..62c22cc
+--- /dev/null
++++ b/public/mobile.js
+@@ -0,0 +1,36 @@
++// Phone menu: shows 4 tabs + "More". Builds the More sheet from the remaining nav links.
++(() => {
++  const nav = document.querySelector("header nav");
++  if (!nav) return;
++  const rest = [...nav.querySelectorAll("a")].slice(4);
++  const more = document.createElement("button");
++  more.type = "button";
++  more.className = "m-more";
++  more.setAttribute("aria-haspopup", "true");
++  more.setAttribute("aria-expanded", "false");
++  more.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><span>More</span>';
++  nav.appendChild(more);
++
++  const sheet = document.createElement("div");
++  sheet.className = "m-sheet";
++  sheet.innerHTML = rest.map((a) => a.outerHTML).join("");
++  const scrim = document.createElement("div");
++  scrim.className = "m-scrim";
++  document.body.append(scrim, sheet);
++
++  const set = (open) => {
++    sheet.classList.toggle("open", open);
++    scrim.classList.toggle("open", open);
++    more.setAttribute("aria-expanded", open);
++  };
++  const sync = () => {
++    const h = location.hash || "#home";
++    sheet.querySelectorAll("a").forEach((a) => a.classList.toggle("on", a.hash === h.split("/")[0]));
++    more.classList.toggle("on", [...sheet.querySelectorAll("a")].some((a) => a.classList.contains("on")));
++  };
++  more.addEventListener("click", () => set(!sheet.classList.contains("open")));
++  scrim.addEventListener("click", () => set(false));
++  sheet.addEventListener("click", (e) => e.target.closest("a") && set(false));
++  addEventListener("hashchange", () => { set(false); sync(); });
++  sync();
++})();
+diff --git a/server.js b/server.js
+index 705408b..96f5973 100644
+--- a/server.js
++++ b/server.js
+@@ -92,7 +92,11 @@ const TABLE_COLUMNS = {
+   news: ["title", "summary", "body", "image", "published"],
+ };
+ // Read JSON bodies and serve the files in /public
+-app.use(express.json({ limit: "3mb" }), express.static("public"));
++app.use(express.json({ limit: "3mb" }), express.static("public", {
++    // CSS/JS carry ?v= in index.html, so they can be cached; the page itself is always re-checked
++    maxAge: "7d",
++    setHeaders: (res, f) => f.endsWith(".html") && res.set("Cache-Control", "no-cache"),
++  }));
+ // Image columns are served from their own cached URLs, so the data stays small and fast
+ const IMG = { teams: ["logo"], tournaments: ["poster"], sponsors: ["logo"], news: ["image"] };
+ let SELECTS;
+@@ -129,7 +133,7 @@ app.get("/api/data", async (req, res) => {
+     await Promise.all(tables.map(async (t) => (out[t] = await db.query(`SELECT * FROM ${t} ORDER BY id`).then((r) => r.rows, () => []))));
+   }
+   res.set("Vary", "x-token");
+-  res.set("Cache-Control", admin ? "private, no-store" : "public, max-age=0, s-maxage=5, stale-while-revalidate=30");
++  res.set("Cache-Control", admin ? "private, no-store" : "public, max-age=0, s-maxage=30, stale-while-revalidate=600");
+   res.json(out);
+ });
+ app.get("/api/img/:table/:col/:id", async (req, res) => {

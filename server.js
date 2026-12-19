@@ -92,7 +92,11 @@ const TABLE_COLUMNS = {
   news: ["title", "summary", "body", "image", "published"],
 };
 // Read JSON bodies and serve the files in /public
-app.use(express.json({ limit: "3mb" }), express.static("public"));
+app.use(express.json({ limit: "3mb" }), express.static("public", {
+    // CSS/JS carry ?v= in index.html, so they can be cached; the page itself is always re-checked
+    maxAge: "7d",
+    setHeaders: (res, f) => f.endsWith(".html") && res.set("Cache-Control", "no-cache"),
+  }));
 // Image columns are served from their own cached URLs, so the data stays small and fast
 const IMG = { teams: ["logo"], tournaments: ["poster"], sponsors: ["logo"], news: ["image"] };
 let SELECTS;
@@ -129,7 +133,7 @@ app.get("/api/data", async (req, res) => {
     await Promise.all(tables.map(async (t) => (out[t] = await db.query(`SELECT * FROM ${t} ORDER BY id`).then((r) => r.rows, () => []))));
   }
   res.set("Vary", "x-token");
-  res.set("Cache-Control", admin ? "private, no-store" : "public, max-age=0, s-maxage=5, stale-while-revalidate=30");
+  res.set("Cache-Control", admin ? "private, no-store" : "public, max-age=0, s-maxage=30, stale-while-revalidate=600");
   res.json(out);
 });
 app.get("/api/img/:table/:col/:id", async (req, res) => {
