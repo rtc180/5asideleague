@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#21063d" />
+    <meta
+      name="description"
+      content="Follow the Five-A-Side League: fixtures, results, standings, teams and players."
+    />
+    <title>5-A-Side League | Play. Compete. Win.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;1,800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=6" />
+    <!-- The final theme layer keeps the original layout rules intact and adds the new league identity. -->
+    <link rel="stylesheet" href="refined-theme.css?v=6" />
+    <link rel="stylesheet" href="mockup.css?v=6" />
+  </head>
+  <body>
+    <div id="league-loader" role="status" aria-label="Loading 5-A-Side League">
+      <img src="img/league.png" alt="5-A-Side League" />
+      <span></span>
+    </div>
+    <!-- Top menu (bottom bar on phones) -->
+    <div class="mk-top"><span><i class="fa-regular fa-calendar"></i> <b class="mk-date"></b></span><span><i class="fa-solid fa-location-dot"></i> Harare, Zimbabwe</span>
+      <div class="social"><a class="fa-brands fa-facebook-f" href="https://www.facebook.com/" aria-label="Facebook"></a><a class="fa-brands fa-youtube" href="https://www.youtube.com/" aria-label="YouTube"></a><a class="fa-brands fa-x-twitter" href="https://www.x.com/" aria-label="X"></a><a class="fa-brands fa-instagram" href="https://www.instagram.com/" aria-label="Instagram"></a></div></div>
+    <header>
+      <a href="#home" class="brand" aria-label="5-A-Side League home">
+        <img src="img/league.png" alt="5-A-Side League">
+      </a>
+      <nav>
+        <a href="#home"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 11l9-8 9 8M5 10v10h14V10" /></svg
+          ><span>Home</span></a
+        ><a href="#standings"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20V12h4v8M10 20V4h4v16M16 20V9h4v11" /></svg
+          ><span>Standings</span></a
+        ><a href="#fixtures"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4" /></svg
+          ><span>Fixtures and Results</span></a
+        ><a href="#teams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" /></svg><span>Teams</span></a><a href="#news"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h14v14H4zM18 8h3v9a2 2 0 01-2 2M7 9h8M7 13h8" /></svg><span>News</span></a><a href="#players"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 12a4 4 0 100-8 4 4 0 000 8M4 21c1-8 15-8 16 0" /></svg
+          ><span>Players</span></a
+        ><a href="#tournaments"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M7 4h10v5a5 5 0 01-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 14v6M8 20h8"
+            /></svg
+          ><span>Tournaments</span></a
+        ><a href="#login"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 11h12v10H6zM8 11V7a4 4 0 018 0v4" /></svg
+          ><span>Login</span></a
+        >
+      </nav>
+    </header>
+    <!-- Pages are drawn here by app.js -->
+    <main id="app">Loading…</main>
+    <section id="mk-sponsors" aria-label="Sponsors" hidden></section>
+    <!-- Footer: logo and social links, link columns, bottom bar -->
+    <footer>
+      <div class="foot-top">
+        <a href="#home"
+          ><img src="img/league.png" alt="5-A-Side League home"
+        /></a>
+        <div class="social">
+          <!-- Replace these addresses with the league's own pages -->
+          <a
+            class="fa-brands fa-facebook-f"
+            href="https://www.facebook.com/"
+            aria-label="Facebook"
+            target="_blank"
+            rel="noopener"
+          ></a>
+          <a
+            class="fa-brands fa-instagram"
+            href="https://www.instagram.com/"
+            aria-label="Instagram"
+            target="_blank"
+            rel="noopener"
+          ></a>
+          <a
+            class="fa-brands fa-x-twitter"
+            href="https://www.x.com/"
+            aria-label="X"
+            target="_blank"
+            rel="noopener"
+          ></a>
+          <a
+            class="fa-brands fa-linkedin"
+            href="https://www.linkedin.com/"
+            aria-label="LinkedIn"
+            target="_blank"
+            rel="noopener"
+          ></a>
+          <a
+            class="fa-brands fa-tiktok"
+            href="https://www.tiktok.com/"
+            aria-label="TikTok"
+            target="_blank"
+            rel="noopener"
+          ></a>
+          <a
+            class="fa-brands fa-whatsapp"
+            href="https://www.whatsapp.com/"
+            aria-label="WhatsApp"
+            target="_blank"
+            rel="noopener"
+          ></a>
+          <a
+            class="fa-brands fa-youtube"
+            href="https://www.youtube.com/"
+            aria-label="YouTube"
+            target="_blank"
+            rel="noopener"
+          ></a>
+        </div>
+        <a class="foot-login" href="#login"
+          ><i class="fa-solid fa-user"></i> Admin login</a
+        >
+      </div>
+      <div class="foot-cols">
+        <div>
+          <h4>5-A-Side League</h4>
+          <a href="#fixtures">Calendar<span>of 5-A-Side League</span></a>
+          <a href="#fixtures">Results<span>of 5-A-Side League</span></a>
+          <a href="#standings">Standings<span>of 5-A-Side League</span></a>
+          <a href="#standings">Clubs<span>of 5-A-Side League</span></a>
+        </div>
+        <div>
+          <h4>Players</h4>
+          <a href="#players">Top scorers<span>of 5-A-Side Players</span></a>
+          <a href="#players">Goals<span>of 5-A-Side Players</span></a>
+          <a href="#players">Clean sheets<span>of 5-A-Side Players</span></a>
+          <a href="#players">Goalkeepers<span>of 5-A-Side Players</span></a>
+        </div>
+        <div>
+          <h4>Tournaments</h4>
+          <a href="#tournaments">Events<span>of 5-A-Side Cups</span></a>
+          <a href="#tournaments">Results<span>of 5-A-Side Cups</span></a>
+          <a href="#tournaments">Groups<span>of 5-A-Side Cups</span></a>
+          <a href="#tournaments">Knockouts<span>of 5-A-Side Cups</span></a>
+        </div>
+        <div>
+          <a href="#home">Home</a>
+          <a href="#standings">Standings</a>
+          <a href="#fixtures">Fixtures</a>
+          <a href="#players">Players</a>
+          <a href="#tournaments">Tournaments</a>
+        </div>
+        <div>
+          <a href="#fixtures">Matches</a>
+          <div id="footer-matches"></div>
+        </div>
+        <div>
+          <a href="#tournaments">Cups</a>
+          <div id="footer-cups"></div>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <img src="img/league.png" alt="" />
+        <p>
+          <a href="#home">Home</a><a href="#standings">Standings</a
+          ><a href="#fixtures">Fixtures</a>
+        </p>
+        <p>
+          <a href="#players">Players</a><a href="#tournaments">Tournaments</a
+          ><a href="#login">Admin</a>
+        </p>
+        <b
+          >&copy; 2026 - 5-A-Side League &middot; www.fiveaside.co.zw &middot;
+          <a
+            class="developer-link"
+            href="https://wa.me/?text=Hello%2C%20I%20was%20directed%20from%20the%20five-a-side%20website"
+            target="_blank"
+            rel="noopener"
+            >Developed by RTC</a
+          ></b
+        >
+      </div>
+    </footer>
+    <script src="app.js?v=6"></script>
+    <script src="admin.js?v=6"></script>
+    <script src="mockup.js?v=6"></script>
+    <script src="sample-data.js?v=6"></script><!-- SAMPLE DATA: delete this line and sample-data.js to remove it -->
+    <script src="mockup-extra.js?v=6"></script>
+  </body>
+</html>

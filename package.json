@@ -1,0 +1,12 @@
+{
+  "name": "fiveaside",
+  "private": true,
+  "scripts": {
+    "db": "node --env-file=.env db.js",
+    "start": "node --env-file=.env server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.13.0"
+  }
+}
