@@ -1,0 +1,202 @@
+diff --git a/public/index.html b/public/index.html
+index af33ddd..2afbbae 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -27,6 +27,7 @@
+     <!-- The final theme layer keeps the original layout rules intact and adds the new league identity. -->
+     <link rel="stylesheet" href="refined-theme.css?v=6" />
+     <link rel="stylesheet" href="mockup.css?v=6" />
++    <link rel="stylesheet" href="mobile.css?v=1" />
+   </head>
+   <body>
+     <div id="league-loader" role="status" aria-label="Loading 5-A-Side League">
+@@ -200,5 +201,6 @@
+     <script src="mockup.js?v=6"></script>
+     <script src="sample-data.js?v=6"></script><!-- SAMPLE DATA: delete this line and sample-data.js to remove it -->
+     <script src="mockup-extra.js?v=6"></script>
++    <script src="mobile.js?v=1"></script>
+   </body>
+ </html>
+diff --git a/public/mobile.css b/public/mobile.css
+new file mode 100644
+index 0000000..433378c
+--- /dev/null
++++ b/public/mobile.css
+@@ -0,0 +1,135 @@
++/* Phone layout (loaded last, so it wins over style.css, refined-theme.css and mockup.css).
++   Header = slim top bar. Menu = bottom tab bar with a "More" sheet. */
++.m-more, .m-sheet, .m-scrim { display: none; }
++
++@media (max-width: 760px) {
++  :root { --m-bar: 62px; --m-head: 56px; }
++
++  html { -webkit-text-size-adjust: 100%; }
++  body:not(.dash):not(.auth) {
++    padding-bottom: calc(var(--m-bar) + 16px + env(safe-area-inset-bottom)) !important;
++  }
++
++  /* ---- slim date strip ---- */
++  .mk-top {
++    padding: 6px 14px !important; font-size: .74rem; gap: 0 !important;
++    padding-top: calc(6px + env(safe-area-inset-top)) !important;
++  }
++  .mk-top span:nth-child(2), .mk-top .social { display: none !important; }
++
++  /* ---- header: logo only, never overlaps content ---- */
++  html body:not(.dash):not(.auth) > header {
++    position: sticky !important; top: 0; z-index: 30;
++    display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
++    align-items: center; justify-content: flex-start !important; gap: 10px !important;
++    height: var(--m-head) !important; min-height: var(--m-head) !important;
++    padding: 0 14px !important; overflow: visible;
++    background: #fff; border: 0 !important; border-bottom: 1px solid #eadcfb !important;
++    box-shadow: 0 2px 12px rgba(34, 9, 58, .06) !important;
++    /* backdrop-filter/transform on the header would trap the fixed bottom nav inside it */
++    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
++    transform: none !important; filter: none !important;
++  }
++  html body:not(.dash):not(.auth) > header .brand { flex: 0 0 auto; height: 100%; }
++  html body:not(.dash):not(.auth) > header .brand img { height: 44px !important; width: auto !important; }
++  html body:not(.dash):not(.auth) > header::after {
++    content: "5-A-SIDE LEAGUE";
++    font: italic 800 1.05rem/1 Saira, sans-serif; letter-spacing: .02em; color: #3b0d7a;
++  }
++
++  /* ---- menu becomes a bottom tab bar ---- */
++  html body:not(.dash):not(.auth) > header nav {
++    position: fixed !important; left: 0; right: 0; bottom: 0; top: auto !important;
++    z-index: 40; order: 0 !important; width: 100% !important; flex: none !important;
++    display: grid !important; grid-template-columns: repeat(5, 1fr); gap: 0 !important;
++    overflow: visible !important;
++    padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important;
++    background: rgba(255, 255, 255, .97); backdrop-filter: blur(14px);
++    border-top: 1px solid #eadcfb; box-shadow: 0 -6px 20px rgba(34, 9, 58, .08);
++  }
++  html body:not(.dash):not(.auth) > header nav a,
++  .m-more {
++    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
++    min-height: 48px; padding: 6px 2px !important; border-radius: 14px;
++    font: 700 .68rem/1.1 Saira, sans-serif; color: #6b5b85; background: none; border: 0;
++    box-shadow: none !important; text-align: center; white-space: nowrap;
++    -webkit-tap-highlight-color: transparent;
++  }
++  html body:not(.dash):not(.auth) > header nav a svg { display: block !important; width: 22px; height: 22px; }
++  /* first four tabs only; the rest live in "More" */
++  html body:not(.dash):not(.auth) > header nav a:nth-child(n+5) { display: none !important; }
++  /* "Fixtures and Results" is too long for a tab */
++  nav a[href="#fixtures"] span { font-size: 0; }
++  nav a[href="#fixtures"] span::after { content: "Fixtures"; font-size: .68rem; }
++  html body:not(.dash):not(.auth) > header nav a.on,
++  .m-more.on { color: #5b1fb5 !important; background: #f3edfd !important; }
++
++  .m-more { display: flex; cursor: pointer; }
++  .m-more svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
++
++  /* ---- More sheet ---- */
++  .m-scrim { position: fixed; inset: 0; z-index: 44; background: rgba(28, 6, 56, .45); }
++  .m-sheet {
++    position: fixed; left: 10px; right: 10px; z-index: 45;
++    bottom: calc(var(--m-bar) + 10px + env(safe-area-inset-bottom));
++    background: #fff; border-radius: 20px; padding: 8px;
++    box-shadow: 0 16px 40px rgba(28, 6, 56, .3);
++  }
++  .m-scrim.open, .m-sheet.open { display: block; }
++  .m-sheet a {
++    display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px;
++    border-radius: 14px; font: 700 1rem Saira, sans-serif; color: #1d1030; text-decoration: none;
++  }
++  .m-sheet a svg { width: 22px; height: 22px; fill: none; stroke: #5b1fb5; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
++  .m-sheet a.on { background: #f3edfd; color: #5b1fb5; }
++  .m-sheet a[href="#login"] { margin-top: 4px; background: #5b1fb5; color: #fff; justify-content: center; }
++  .m-sheet a[href="#login"] svg { stroke: #fff; }
++
++  /* ---- page content ---- */
++  body:not(.dash):not(.auth) main { outline: 0 !important; width: auto !important; max-width: 100% !important; padding: 12px !important; }
++
++  .mk-hero {
++    grid-template-columns: 1fr !important; gap: 8px !important; min-height: 0 !important;
++    padding: 24px 20px 20px !important; border-radius: 22px !important; text-align: left;
++  }
++  .mk-hero h1 { font-size: clamp(1.6rem, 7.6vw, 2.3rem) !important; }
++  .mk-hero h2 { font-size: clamp(1.25rem, 6vw, 1.6rem) !important; margin: .3rem 0 !important; }
++  .mk-hero p { font-size: .98rem; margin: .5rem 0 1rem; }
++  .mk-hero .mk-btn { display: flex; justify-content: center; align-items: center; gap: .5rem; min-height: 48px; width: 100%; }
++  .mk-hero > img, .mk-logo-hero {
++    width: auto !important; max-width: 70% !important; max-height: 220px !important;
++    justify-self: center; margin-top: 4px;
++  }
++
++  .mk-card { margin: 12px 0 !important; padding: 16px !important; border-radius: 18px !important; }
++  .mk-card h3 { font-size: 1.05rem; }
++  .mk-matches { grid-template-columns: 1fr !important; gap: 10px !important; }
++  .mk-match { padding: 12px !important; border-radius: 14px !important; }
++  .mk-match .mk-btn.sm { display: block; padding: .6rem 1rem; font-size: .85rem; }
++  .mk-vs div { font-size: .85rem; text-align: center; }
++  .mk-more { padding: 6px 0; min-height: 44px; display: flex; align-items: center; justify-content: flex-end; }
++
++  .mk-two { grid-template-columns: 1fr !important; gap: 0 !important; }
++  .mk-table { font-size: .84rem; }
++  .mk-table th:nth-child(4), .mk-table td:nth-child(4),
++  .mk-table th:nth-child(5), .mk-table td:nth-child(5),
++  .mk-table th:nth-child(6), .mk-table td:nth-child(6) { display: none; }
++  .mk-table .l { white-space: nowrap; }
++
++  .mk-cta { flex-direction: column; align-items: stretch !important; text-align: center; padding: 20px !important; border-radius: 18px !important; }
++  .mk-cta .mk-btn { text-align: center; min-height: 48px; line-height: 1.7; }
++
++  .mk-teams { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
++  .mk-article { gap: 12px; }
++  .mk-article img { width: 84px; height: 64px; }
++  #mk-sponsors { width: calc(100% - 24px) !important; margin: 12px auto !important; }
++
++  /* wide tables on other pages scroll inside themselves, never the page */
++  main table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
++  .mk-table { display: table; }
++}
++
++@media (max-width: 360px) {
++  html body:not(.dash):not(.auth) > header nav a, .m-more { font-size: .62rem; }
++  .mk-hero h1 { font-size: 1.7rem !important; }
++}
+diff --git a/public/mobile.js b/public/mobile.js
+new file mode 100644
+index 0000000..62c22cc
+--- /dev/null
++++ b/public/mobile.js
+@@ -0,0 +1,36 @@
++// Phone menu: shows 4 tabs + "More". Builds the More sheet from the remaining nav links.
++(() => {
++  const nav = document.querySelector("header nav");
++  if (!nav) return;
++  const rest = [...nav.querySelectorAll("a")].slice(4);
++  const more = document.createElement("button");
++  more.type = "button";
++  more.className = "m-more";
++  more.setAttribute("aria-haspopup", "true");
++  more.setAttribute("aria-expanded", "false");
++  more.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><span>More</span>';
++  nav.appendChild(more);
++
++  const sheet = document.createElement("div");
++  sheet.className = "m-sheet";
++  sheet.innerHTML = rest.map((a) => a.outerHTML).join("");
++  const scrim = document.createElement("div");
++  scrim.className = "m-scrim";
++  document.body.append(scrim, sheet);
++
++  const set = (open) => {
++    sheet.classList.toggle("open", open);
++    scrim.classList.toggle("open", open);
++    more.setAttribute("aria-expanded", open);
++  };
++  const sync = () => {
++    const h = location.hash || "#home";
++    sheet.querySelectorAll("a").forEach((a) => a.classList.toggle("on", a.hash === h.split("/")[0]));
++    more.classList.toggle("on", [...sheet.querySelectorAll("a")].some((a) => a.classList.contains("on")));
++  };
++  more.addEventListener("click", () => set(!sheet.classList.contains("open")));
++  scrim.addEventListener("click", () => set(false));
++  sheet.addEventListener("click", (e) => e.target.closest("a") && set(false));
++  addEventListener("hashchange", () => { set(false); sync(); });
++  sync();
++})();
